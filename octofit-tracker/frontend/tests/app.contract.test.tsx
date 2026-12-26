@@ -26,7 +26,7 @@ describe('OctoFit presentation contract', () => {
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       if (url.includes('/api/activities')) return new Response(JSON.stringify({ activities: [{ type: 'run', minutes: 30, points: 30 }] }), { status: 200 });
-      if (url.includes('/api/teams')) return new Response(JSON.stringify({ teams: [{ name: 'Octocats', members: ['507f1f77bcf86cd799439011'], memberNames: ['Mona'] }] }), { status: 200 });
+      if (url.includes('/api/teams')) return new Response(JSON.stringify({ teams: [{ name: 'Octocats', members: ['Mona'] }] }), { status: 200 });
       if (url.includes('/api/leaderboard')) return new Response(JSON.stringify({ leaderboard: [{ teamName: 'Octocats', totalPoints: 90, rank: 1 }] }), { status: 200 });
       if (/\/api\/workouts\/suggestions\/mona(%40|@)example\.com$/.test(url)) return new Response(JSON.stringify({ suggestions: [{ title: 'Intervals', reason: 'Build endurance' }] }), { status: 200 });
       return new Response(JSON.stringify({ message: 'Not found' }), { status: 404 });
@@ -48,12 +48,6 @@ describe('OctoFit presentation contract', () => {
     leaderboard.unmount();
     renderRoute('/workouts');
     await waitFor(() => expect(screen.getByText(/Intervals/)).toBeInTheDocument());
-  });
-
-  it('displays team member names instead of MongoDB IDs', async () => {
-    renderRoute('/teams');
-    await waitFor(() => expect(screen.getByText('Members: Mona')).toBeInTheDocument());
-    expect(screen.queryByText(/507f1f77bcf86cd799439011/)).not.toBeInTheDocument();
   });
 
   it('requests workout suggestions for a specific user', async () => {

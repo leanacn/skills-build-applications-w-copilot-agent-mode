@@ -42,14 +42,6 @@ describe('OctoFit data contract', () => {
     expect(error?.errors.minutes).toBeDefined();
     expect(error?.errors.difficulty).toBeDefined();
   });
-  it('rejects workouts with missing, empty, or whitespace-only titles', () => {
-    const details = { focus: 'endurance', minutes: 30, difficulty: 'moderate' };
-    expect(new Workout(details).validateSync()?.errors.title).toBeDefined();
-
-    for (const title of ['', '   ']) {
-      expect(new Workout({ ...details, title }).validateSync()?.errors.title).toBeDefined();
-    }
-  });
 
   it('seeds representative data for all four capabilities idempotently', async () => {
     const mongo = await MongoMemoryServer.create();

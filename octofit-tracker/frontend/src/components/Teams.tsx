@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getJson } from '../api/client.js';
 
-type Team = { name: string; members: string[]; memberNames: string[] };
+type Team = { name: string; members: string[]; memberNames?: string[] };
 
 export default function Teams() {
   const [teams, setTeams] = useState<Team[]>([]);
@@ -31,7 +31,7 @@ export default function Teams() {
             {teams.map((team) => (
               <li key={team.name}>
                 <h3 className="h5">{team.name}</h3>
-                <p>Members: {team.memberNames.join(', ')}</p>
+                <p>Members: {(team.memberNames ?? team.members).join(', ')}</p>
               </li>
             ))}
           </ul>

@@ -55,7 +55,15 @@ export async function createActivity(input: unknown) {
 }
 
 export async function listTeams() {
-  return Team.find().lean();
+  const teams = await Team.find()
+    .populate<{ members: Array<{ _id: InstanceType<typeof User>['_id']; name: string }> }>('members', 'name')
+    .lean();
+
+  return teams.map(({ members, ...team }) => ({
+    ...team,
+    members: members.map((member) => member._id),
+    memberNames: members.map((member) => member.name),
+  }));
 }
 
 export async function createTeam(input: unknown) {
@@ -81,23 +89,22 @@ export async function createTeam(input: unknown) {
     throw requestError('One or more team members do not exist', 404);
   }
 
-  return Team.create({ name, mascot, members: memberIds });
+  return Team.create({ name, mascot, members: uniqueMemberIds });
 }
 
 export async function getLeaderboard() {
-  const totals = await Activity.aggregate<{ teamName: string; totalPoints: number }>([
-    { $group: { _id: '$team', totalPoints: { $sum: '$points' } } },
+  const totals = await Team.aggregate<{ teamName: string; totalPoints: number }>([
     {
       $lookup: {
-        from: Team.collection.name,
+        from: Activity.collection.name,
         localField: '_id',
-        foreignField: '_id',
-        as: 'team',
+        foreignField: 'team',
+        as: 'activities',
       },
     },
-    { $unwind: '$team' },
-    { $sort: { totalPoints: -1, 'team.name': 1 } },
-    { $project: { _id: 0, teamName: '$team.name', totalPoints: 1 } },
+    { $addFields: { totalPoints: { $sum: '$activities.points' } } },
+    { $sort: { totalPoints: -1, name: 1 } },
+    { $project: { _id: 0, teamName: '$name', totalPoints: 1 } },
   ]);
 
   return totals.map((entry, index) => ({ ...entry, rank: index + 1 }));
